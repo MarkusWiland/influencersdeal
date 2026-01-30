@@ -1,6 +1,6 @@
 "use client";
 
-import { LoadingButton } from "@/components/loading-button";
+import { LoadingButton } from "@/components/forms/loading-button";
 import { authClient } from "@/lib/auth-client";
 import { useState } from "react";
 

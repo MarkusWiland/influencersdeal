@@ -15,7 +15,7 @@ import type { DealWithRelations } from '@/types/deal'
 import { RecentDeal, StatCard } from '../stat-card'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { DealDetailModalContainer } from '@/components/DealDetailModalContainer'
+import { DealDetailModalContainer } from './deal-detail-modal-container'
 import { useDealStore } from '@/store/use-deal-store'
 
 export default function DashboardClient({

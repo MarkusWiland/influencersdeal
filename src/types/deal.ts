@@ -17,3 +17,20 @@ export type DealWithRelations = Deal & {
   deliverables: Deliverable[]
   timeline: TimelineEvent[]
 }
+
+export interface ParsedDealData {
+  brand: string
+  amount: number
+  currency: string
+  type: string
+  platforms: string[]
+  deadline: string | null
+  notes: string | null
+  deliverables: Array<{
+    description: string
+    platform: string
+    deadline: string | null
+  }>
+  confidence: number
+  rawText?: string
+}

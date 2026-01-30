@@ -1,4 +1,4 @@
-import type { ParsedDealData } from '@/components/deals/ai-upload/AIUploadWizard'
+import type { ParsedDealData } from '@/types/deal'
 
 const SYSTEM_PROMPT = `Du är en expert på att extrahera deal-information från dokument.
 Analysera texten och extrahera följande information om möjligt:

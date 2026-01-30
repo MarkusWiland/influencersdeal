@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useCallback } from 'react'
-import type { ParsedDealData } from './AIUploadWizard'
+import type { ParsedDealData } from '@/types/deal'
 import { DealStatus, DealType, DeliverableStatus } from '@/generated/prisma'
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
