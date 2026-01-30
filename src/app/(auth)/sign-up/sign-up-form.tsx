@@ -1,7 +1,7 @@
 "use client";
 
-import { LoadingButton } from "@/components/loading-button";
-import { PasswordInput } from "@/components/password-input";
+import { LoadingButton } from "@/components/forms/loading-button";
+import { PasswordInput } from "@/components/forms/password-input";
 import {
   Card,
   CardContent,

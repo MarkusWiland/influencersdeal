@@ -5,8 +5,8 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { CheckCircle2, Plus, ArrowRight } from 'lucide-react'
 import { formatCurrency } from '@/lib/formatters'
-import { DealTypeBadge } from '../DealTypeBadge'
-import { DealStatusBadge } from '../DealStatusBadge'
+import { DealTypeBadge } from '../deal-type-badge'
+import { DealStatusBadge } from '../deal-status-badge'
 
 interface Props {
   deal: DealWithRelations

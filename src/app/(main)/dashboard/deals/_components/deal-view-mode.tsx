@@ -1,7 +1,7 @@
 'use client'
 
 import type { DealWithRelations } from '@/types/deal'
-import { DealStatus, DealType, DeliverableStatus } from '@/generated/prisma'
+import { DealStatus, DeliverableStatus } from '@/generated/prisma'
 
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -15,6 +15,8 @@ import { DEAL_TYPE_CONFIG, STATUS_CONFIG } from '@/lib/constants'
 import { daysUntil, formatCurrency, formatDate } from '@/lib/formatters'
 import { cn } from '@/lib/utils'
 
+import { DealStatusBadge } from './deal-status-badge'
+import { DealTypeBadge } from './deal-type-badge'
 
 
 interface DealViewModeProps {
@@ -171,60 +173,6 @@ export function DealViewMode({ deal, onEdit }: DealViewModeProps) {
         </>
       )}
     </div>
-  )
-}
-interface DealTypeBadgeProps {
-  type: DealType
-  size?: 'sm' | 'md'
-  className?: string
-}
-
-export function DealTypeBadge({ type, size = 'sm', className }: DealTypeBadgeProps) {
-  const config = DEAL_TYPE_CONFIG[type]
-  const Icon = config.icon
-
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full font-medium border',
-        size === 'sm' && 'px-2.5 py-0.5 text-xs',
-        size === 'md' && 'px-3 py-1 text-sm',
-        config.bg,
-        config.text,
-        config.border,
-        className
-      )}
-    >
-      <Icon className={cn(size === 'sm' ? 'h-3 w-3' : 'h-4 w-4')} />
-      {config.label}
-    </span>
-  )
-}
-interface DealStatusBadgeProps {
-  status: DealStatus
-  size?: 'sm' | 'md'
-  className?: string
-}
-
-export function DealStatusBadge({ status, size = 'sm', className }: DealStatusBadgeProps) {
-  const config = STATUS_CONFIG[status]
-  const Icon = config.icon
-
-  return (
-    <span
-      className={cn(
-        'inline-flex items-center gap-1.5 rounded-full font-medium border',
-        size === 'sm' && 'px-2.5 py-0.5 text-xs',
-        size === 'md' && 'px-3 py-1 text-sm',
-        config.bg,
-        config.text,
-        config.border,
-        className
-      )}
-    >
-      <Icon className={cn(size === 'sm' ? 'h-3 w-3' : 'h-4 w-4')} />
-      {config.label}
-    </span>
   )
 }
 interface Props {

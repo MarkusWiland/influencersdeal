@@ -1,6 +1,6 @@
 "use client";
 
-import { LoadingButton } from "@/components/loading-button";
+import { LoadingButton } from "@/components/forms/loading-button";
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { deleteApplication } from "./actions";

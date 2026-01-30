@@ -1,6 +1,6 @@
 "use client";
 
-import { LoadingButton } from "@/components/loading-button";
+import { LoadingButton } from "@/components/forms/loading-button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Form,

@@ -2,12 +2,12 @@
 
 import { useState, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
-import type { DealWithRelations } from '@/types/deal'
+import type { DealWithRelations, ParsedDealData } from '@/types/deal'
 
-import { UploadStep } from './UploadStep'
-import { ProcessingStep } from './ProcessingStep'
-import { ReviewStep } from './ReviewStep'
-import { SuccessStep } from './SuccessStep'
+import { UploadStep } from './upload-step'
+import { ProcessingStep } from './processing-step'
+import { ReviewStep } from './review-step'
+import { SuccessStep } from './success-step'
 
 import { parseFileWithAI } from '@/lib/ai/parse-deal'
 import { createDealAction } from '@/app/(main)/dashboard/deals/actions'
@@ -16,23 +16,6 @@ import { toast } from 'sonner'
 /* ---------- Types ---------- */
 
 type Step = 'upload' | 'processing' | 'review' | 'success'
-
-export interface ParsedDealData {
-  brand: string
-  amount: number
-  currency: string
-  type: string
-  platforms: string[]
-  deadline: string | null
-  notes: string | null
-  deliverables: Array<{
-    description: string
-    platform: string
-    deadline: string | null
-  }>
-  confidence: number
-  rawText?: string
-}
 
 interface UploadedFile {
   file: File
