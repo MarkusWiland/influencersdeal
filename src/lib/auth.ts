@@ -56,6 +56,7 @@ export const auth = betterAuth({
     additionalFields: {
       role: {
         type: "string",
+        defaultValue: "OWNER",
         input: false,
       },
     },

@@ -14,8 +14,58 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum DealStatus {
+  inbox
+  accepted
+  in_production
+  delivered
+  awaiting_payment
+  paid
+  archived
+}
+
+enum DealType {
+  gifted
+  paid
+  affiliate
+  commission
+}
+
+enum DealSource {
+  manual
+  ai_upload
+  email
+}
+
+enum DeliverableStatus {
+  pending
+  done
+}
+
+enum TimelineEventType {
+  created
+  updated
+  status_changed
+  deliverable_done
+  ai_parsed
+  payment_received
+}
+
+enum Plan {
+  free
+  pro
+  business
+}
+
+enum SubscriptionStatus {
+  active
+  past_due
+  canceled
+  incomplete
+}
+
 model User {
-  id            String    @id
+  id            String        @id
   name          String
   email         String
   emailVerified Boolean
@@ -25,9 +75,102 @@ model User {
   updatedAt     DateTime
   sessions      Session[]
   accounts      Account[]
+  deals         Deal[]
+  subscription  Subscription?
 
   @@unique([email])
   @@map("user")
+}
+
+model Deal {
+  id String @id @default(cuid())
+
+  // Core
+  brand    String
+  amount   Int
+  currency String     @default("SEK")
+  status   DealStatus
+  type     DealType
+
+  // Platforms (UI badges / icons)
+  platforms String[] // ex: ["instagram", "youtube"]
+
+  // Optional business data
+  notes  String?
+  source DealSource @default(manual)
+
+  // Dates
+  deadline   DateTime?
+  paidAt     DateTime?
+  archivedAt DateTime?
+
+  // Payment
+  paidAmount Int? // allows partial / adjusted payment
+
+  // Relations
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  deliverables Deliverable[]
+  timeline     TimelineEvent[]
+
+  // Meta
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId])
+  @@index([status])
+  @@index([deadline])
+}
+
+model Deliverable {
+  id String @id @default(cuid())
+
+  description String
+  platform    String // instagram, youtube, tiktok
+  deadline    DateTime
+  status      DeliverableStatus @default(pending)
+
+  dealId String
+  deal   Deal   @relation(fields: [dealId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([dealId])
+}
+
+model TimelineEvent {
+  id String @id @default(cuid())
+
+  type    TimelineEventType
+  message String
+
+  dealId String
+  deal   Deal   @relation(fields: [dealId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([dealId])
+}
+
+model Subscription {
+  id String @id @default(cuid())
+
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  plan   Plan               @default(free)
+  status SubscriptionStatus
+
+  stripeCustomerId String?
+  stripeSubId      String?
+  stripePriceId    String?
+
+  currentPeriodEnd DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model Session {
@@ -42,8 +185,8 @@ model Session {
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([token])
-  @@map("session")
   @@index([userId])
+  @@map("session")
 }
 
 model Account {
@@ -62,8 +205,8 @@ model Account {
   createdAt             DateTime
   updatedAt             DateTime
 
-  @@map("account")
   @@index([userId])
+  @@map("account")
 }
 
 model Verification {
@@ -74,6 +217,6 @@ model Verification {
   createdAt  DateTime?
   updatedAt  DateTime?
 
-  @@map("verification")
   @@index([identifier])
+  @@map("verification")
 }
