@@ -1,24 +1,26 @@
 import { format, differenceInCalendarDays, parseISO, isValid } from 'date-fns'
 import { sv } from 'date-fns/locale'
-import { CURRENCIES } from './constants'
 
+import { CURRENCIES, Currency } from '@/lib/constants'
+import { DealStatus } from '@/generated/prisma'
+import { DEAL_STATUS_LABELS } from './status-label'
 
-/**
- * Format currency in Swedish style
- * Ex: 45 000 kr
- */
 export function formatCurrency(
   amount: number | null | undefined,
-  currency: string = 'SEK'
+  currency: Currency
 ): string {
-  const curr = CURRENCIES.find(c => c.value === currency) ?? CURRENCIES[0]
+  const value = typeof amount === 'number' && !isNaN(amount) ? amount : 0
 
-  if (!amount || isNaN(amount)) {
-    return `0 ${curr.symbol}`
-  }
-
-  return `${amount.toLocaleString('sv-SE')} ${curr.symbol}`
+  const currencyCode =
+    CURRENCIES.includes(currency) ? currency : CURRENCIES[0]
+console.log("currencyCode", currencyCode)
+  return new Intl.NumberFormat('sv-SE', {
+    style: 'currency',
+    currency: currencyCode,
+    maximumFractionDigits: 0
+  }).format(value)
 }
+
 
 type DateInput = Date | string | null | undefined
 
@@ -92,17 +94,6 @@ export function fileToBase64(file: File): Promise<string> {
     reader.readAsDataURL(file)
   })
 }
-export function formatStatusLabel(status: any): string {
-  switch (status) {
-    case 'arkiverad':
-      return 'Arkiverad'
-    case 'väntar_betalning':
-      return 'Väntar betalning'
-    case 'under_produktion':
-      return 'Under produktion'
-    case 'aktiv':
-      return 'Aktiv'
-    default:
-      return status
-  }
-}
+export function formatStatusLabel(status: DealStatus): string {
+  return DEAL_STATUS_LABELS[status]
+}   

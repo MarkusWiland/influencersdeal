@@ -1,4 +1,4 @@
-import { Deal, Deliverable, TimelineEvent } from "@/generated/prisma"
+import { Deal, DealType, Deliverable, DeliverableStatus, TimelineEvent } from "@/generated/prisma"
 
 // types/deal.ts
 export type DealStatus =
@@ -33,4 +33,22 @@ export interface ParsedDealData {
   }>
   confidence: number
   rawText?: string
+}
+
+
+export interface CreateDealInput {
+  brand: string
+  platforms: string[]
+  amount: number
+  currency: string
+  deadline: Date | null
+  status: DealStatus
+  type: DealType
+  notes: string | null
+  deliverables: {
+    description: string
+    platform: string
+    deadline: Date | null
+    status: DeliverableStatus
+  }[]
 }

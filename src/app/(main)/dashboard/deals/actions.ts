@@ -2,9 +2,12 @@
 
 import { revalidatePath } from 'next/cache'
 import prisma from '@/lib/prisma'
-import { DealStatus, DeliverableStatus, TimelineEventType } from '@/generated/prisma'
+import { DealStatus, DeliverableStatus, Plan, TimelineEventType } from '@/generated/prisma'
 import { DEAL_STATUS_LABELS } from '@/lib/status-label'
-import { DealWithRelations } from '@/types/deal'
+import { CreateDealInput, DealWithRelations } from '@/types/deal'
+import { assertCanCreateDeal } from '@/lib/can-create-deal'
+import { getServerSession } from '@/lib/get-session'
+
 
 
 export async function changeDealStatus(
@@ -27,11 +30,17 @@ export async function changeDealStatus(
       }
     })
   })
+  if(status === DealStatus.archived) {
+    await prisma.deal.update({
+      where: { id: dealId },
+      data: { archivedAt: new Date() }
+    })
+  }
 
   revalidatePath('/dashboard')
   revalidatePath('/deals')
+  revalidatePath('/history')
 }
-
 
 export async function toggleDeliverable(deliverableId: string) {
   const deliverable = await prisma.deliverable.findUnique({
@@ -158,4 +167,98 @@ export async function updateDealAction(deal: DealWithRelations) {
 
   revalidatePath('/dashboard')
   revalidatePath('/deals')
+}
+
+export async function createDealAction(input: CreateDealInput) {
+  const session = await getServerSession()
+  if (!session?.user?.id) {
+    throw new Error('UNAUTHORIZED')
+  }
+
+  const userId = session.user.id
+
+  // 🔒 HARD STOP – deal limit
+  await assertCanCreateDeal(userId)
+
+  await prisma.$transaction(async tx => {
+    const deal = await tx.deal.create({
+      data: {
+        brand: input.brand,
+        platforms: input.platforms,
+        amount: input.amount,
+        currency: input.currency,
+        deadline: input.deadline,
+        status: input.status,
+        type: input.type,
+        notes: input.notes,
+        userId
+      }
+    })
+
+    if (input.deliverables.length > 0) {
+      await tx.deliverable.createMany({
+        data: input.deliverables.map(d => ({
+          dealId: deal.id,
+          description: d.description,
+          platform: d.platform,
+          // Prisma expects deadline as string | Date (no null)
+          deadline: d.deadline ?? undefined,
+          status: d.status
+        }))
+      })
+    }
+
+    // 🔢 VIKTIGT – öka totalDealsCreated
+    await tx.user.update({
+      where: { id: userId },
+      data: {
+        totalDealsCreated: { increment: 1 }
+      }
+    })
+  })
+
+  revalidatePath('/dashboard')
+  revalidatePath('/deals')
+}
+
+export async function deleteDealAction(dealId: string) {
+  const session = await getServerSession()
+  if (!session?.user?.id) {
+    throw new Error('UNAUTHORIZED')
+  }
+
+  const userId = session.user.id
+
+  const deal = await prisma.deal.findUnique({
+    where: { id: dealId },
+    select: { id: true, userId: true },
+  })
+
+  if (!deal || deal.userId !== userId) {
+    throw new Error('NOT_FOUND')
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    include: { subscription: true },
+  })
+
+  if (!user) throw new Error('USER_NOT_FOUND')
+
+  const isFree = user.subscription?.plan === Plan.free
+  const isHardLocked =
+    isFree && user.totalDealsCreated >= 3
+
+  // 🧠 Tillåt delete, men tala om konsekvensen
+  await prisma.deal.delete({
+    where: { id: dealId },
+  })
+
+  revalidatePath('/dashboard')
+  revalidatePath('/deals')
+
+  return {
+    success: true,
+    lockedFromCreatingNew: isHardLocked,
+  }
 }

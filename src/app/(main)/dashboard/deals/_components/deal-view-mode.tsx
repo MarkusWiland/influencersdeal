@@ -17,6 +17,8 @@ import { cn } from '@/lib/utils'
 
 import { DealStatusBadge } from './deal-status-badge'
 import { DealTypeBadge } from './deal-type-badge'
+import { toast } from 'sonner'
+import { deleteDealAction } from '../actions'
 
 
 interface DealViewModeProps {
@@ -28,10 +30,30 @@ export function DealViewMode({ deal, onEdit }: DealViewModeProps) {
   const { changeStatus, toggleDeliverable, closeDeal } = useDealStore()
   const isLoading = useDealStore(s => s.isLoading)
 
-  const handleDelete = () => {
-    if (!confirm('Är du säker på att du vill ta bort denna deal?')) return
-    closeDeal()
+
+  const handleDelete = async () => {
+    if (!deal) return
+  
+ 
+  
+    const message = 
+       'Om du tar bort denna deal kommer du inte kunna skapa en ny utan att uppgradera, då du redan skapat 3. Vill du fortsätta?'
+      
+  
+    if (!confirm(message)) return
+  
+    try {
+      await deleteDealAction(deal.id)
+  
+      toast.success('Deal borttagen')
+      closeDeal()
+    } catch (err: any) {
+      console.error(err)
+      toast.error('Kunde inte ta bort deal')
+    }
   }
+  
+
 
   const days = deal.deadline ? daysUntil(deal.deadline) : null
 

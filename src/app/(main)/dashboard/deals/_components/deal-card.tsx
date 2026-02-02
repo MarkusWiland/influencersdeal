@@ -60,8 +60,8 @@ export function DealCard({ deal, onClick }: DealCardProps) {
           variant="outline"
           className="flex items-center gap-1"
           style={{
-            borderColor: status.color,
-            color: status.color
+            borderColor: status.bg,
+            color: status.bg
           }}
         >
           <status.icon className="h-3 w-3" />
@@ -94,10 +94,10 @@ export function DealCard({ deal, onClick }: DealCardProps) {
         {/* Deliverables progress */}
         {total > 0 && (
           <div className="rounded-full bg-muted px-2 py-0.5 text-xs">
-            {completed}/{total}
+          <span className="text-muted-foreground">Deliverables</span> {completed}/{total}
           </div>
-        )}
-      </div>
+      )}
     </div>
-  )
+  </div>
+)
 }

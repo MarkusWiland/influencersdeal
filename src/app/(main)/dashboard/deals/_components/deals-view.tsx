@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import type { DealWithRelations } from '@/types/deal'
-import type { SubscriptionWithLimits } from '../_data/get-subscription'
+
 import { DealStatus } from '@/generated/prisma'
 
 import {
@@ -47,6 +47,7 @@ import { EmptyState } from './empty-state'
 import { DealDetailModal } from './deal-detail-modal'
 import { SectionHeader } from './section-header'
 import { DealCard } from './deal-card'
+import { SubscriptionWithLimits } from '../_data/get-subscription'
 
 /* ------------------------------------------------------------------ */
 /* TYPES                                                               */
